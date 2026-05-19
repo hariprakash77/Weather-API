@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather Forecast App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh; 
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 700px; margin: 0 auto; }
+
+    h1 { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .subtitle { text-align: center; font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 2rem; }
+
+    form { display: flex; gap: 10px; margin-bottom: 2rem; }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.75rem 1.2rem;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.35); }
+
+    button {
+      padding: 0.75rem 1.6rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.85; }
+
+    .error {
+      background: rgba(255,80,80,0.15);
+      border: 1px solid rgba(255,80,80,0.3);
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+      color: #ff9494;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .weather-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .city-name { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .country { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-bottom: 1.2rem; }
+
+    .temp-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .temp-big { font-size: 4rem; font-weight: 700; line-height: 1; }
+    .weather-icon { width: 72px; height: 72px; }
+    .description { font-size: 1rem; color: rgba(255,255,255,0.7); margin-bottom: 1.5rem; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat { background: rgba(255,255,255,0.06); border-radius: 14px; padding: 0.8rem; text-align: center; }
+    .stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-bottom: 4px; text-transform: uppercase; }
+    .stat-value { font-size: 1rem; font-weight: 600; }
+
+    .forecast-title {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 0.8rem;
+    }
+    .forecast-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .forecast-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px;
+      padding: 0.9rem 0.5rem;
+      text-align: center;
+    }
+    .f-date { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-bottom: 6px; }
+    .f-icon { width: 40px; height: 40px; }
+    .f-temp { font-size: 1.05rem; font-weight: 600; margin: 4px 0; }
+    .f-desc { font-size: 0.68rem; color: rgba(255,255,255,0.45); }
+
+    .footer { text-align: center; margin-top: 2rem; font-size: 0.78rem; color: rgba(255,255,255,0.25); }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>⛅ Weather Forecast</h1>
+    <p class="subtitle">Real-time weather powered by OpenWeatherMap</p>
+
+    <form method="POST" action="/">
+      <input type="text" name="city" placeholder="Enter city name... e.g. Chennai, London" required />
+      <button type="submit">Search</button>
+    </form>
+
+    {% if error %}
+      <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    {% if weather %}
+    <div class="weather-card">
+      <div class="city-name">{{ weather.city }}</div>
+      <div class="country">{{ weather.country }}</div>
+      <div class="temp-row">
+        <div class="temp-big">{{ weather.temp }}°C</div>
+        <img class="weather-icon"
+          src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png"
+          alt="{{ weather.description }}" />
+      </div>
+      <div class="description">{{ weather.description }}</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Feels Like</div>
+          <div class="stat-value">{{ weather.feels_like }}°C</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Humidity</div>
+          <div class="stat-value">{{ weather.humidity }}%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Wind</div>
+          <div class="stat-value">{{ weather.wind }} m/s</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pressure</div>
+          <div class="stat-value">{{ weather.pressure }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if forecast %}
+    <div class="forecast-title">5-Day Forecast</div>
+    <div class="forecast-grid">
+      {% for day in forecast %}
+      <div class="forecast-card">
+        <div class="f-date">{{ day.date[5:] }}</div>
+        <img class="f-icon"
+          src="https://openweathermap.org/img/wn/{{ day.icon }}.png"
+          alt="{{ day.description }}" />
+        <div class="f-temp">{{ day.temp }}°C</div>
+        <div class="f-desc">{{ day.description }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <div class="footer">Powered by OpenWeatherMap API · Built with Flask</div>
+
+  </div>
+</body>
+</html>
